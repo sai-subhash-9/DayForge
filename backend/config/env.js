@@ -21,17 +21,16 @@ export const env = {
   cookieDomain: process.env.COOKIE_DOMAIN || undefined,
   frontendOrigins: parseOrigins(process.env.FRONTEND_ORIGIN),
   appEncryptionKey: process.env.APP_ENCRYPTION_KEY || '',
-  xaiApiBaseUrl: (process.env.XAI_API_BASE_URL || 'https://api.x.ai/v1').replace(/\/+$/, ''),
-  defaultAiModel: process.env.DEFAULT_AI_MODEL || 'grok-4.7',
+  geminiApiBaseUrl: (process.env.GEMINI_API_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
+  defaultAiModel: process.env.DEFAULT_AI_MODEL || 'gemini-2.0-flash',
   aiRequestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS) || 45000,
-  aiMaxOutputTokens: Number(process.env.AI_MAX_OUTPUT_TOKENS) || 2048,
+  aiMaxOutputTokens: Number(process.env.AI_MAX_OUTPUT_TOKENS) || 4096,
   aiCacheTtlMs: Number(process.env.AI_CACHE_TTL_MS) || 300000,
 };
 
-export const AVAILABLE_GROK_MODELS = [
-  { id: 'grok-4.7', label: 'Grok 4.7 (Recommended)', description: 'Latest flagship reasoning & coaching model' },
-  { id: 'grok-4', label: 'Grok 4', description: 'High-depth analytical reasoning' },
-  { id: 'grok-4-fast', label: 'Grok 4 Fast', description: 'Low-latency daily planning & quick insights' },
-  { id: 'grok-3', label: 'Grok 3', description: 'Reliable previous-generation model' },
-  { id: 'grok-3-mini', label: 'Grok 3 Mini', description: 'Lightweight & cost-efficient' },
+export const AVAILABLE_GEMINI_MODELS = [
+  { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Recommended)', description: 'Fast, accurate & generous free tier' },
+  { id: 'gemini-2.0-flash-lite', label: 'Gemini 2.0 Flash-Lite', description: 'Ultra-fast & lightweight for quick notes' },
+  { id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash', description: 'Reliable general-purpose model' },
+  { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', description: 'Deep reasoning for complex reviews & notes' },
 ];

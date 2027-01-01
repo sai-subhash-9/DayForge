@@ -62,7 +62,7 @@ export const SettingsPage = () => {
     try {
       await aiAPI.saveCredentials({ apiKey: apiKeyInput.trim(), validateNow: true });
       setApiKeyInput('');
-      toast.success('Grok API key validated and encrypted securely');
+      toast.success('Google AI Studio API key validated and encrypted securely');
       loadAI();
     } catch (err) {
       toast.error(err.message);
@@ -75,7 +75,7 @@ export const SettingsPage = () => {
     setAiSaving(true);
     try {
       await aiAPI.validateCredentials();
-      toast.success('Saved Grok API key is valid');
+      toast.success('Saved Google AI Studio API key is valid');
       loadAI();
     } catch (err) {
       toast.error(err.message);
@@ -87,7 +87,7 @@ export const SettingsPage = () => {
   const handleDeleteKey = async () => {
     try {
       await aiAPI.deleteCredentials();
-      toast.success('Saved Grok API key deleted');
+      toast.success('Saved Google AI Studio API key deleted');
       loadAI();
     } catch (err) {
       toast.error(err.message);
@@ -120,7 +120,7 @@ export const SettingsPage = () => {
     <div className="space-y-6 max-w-4xl">
       <div>
         <h1 className="text-2xl font-semibold text-df-text">Settings</h1>
-        <p className="text-sm text-df-muted">Manage your profile, xAI Grok API integration, privacy controls, and data exports.</p>
+        <p className="text-sm text-df-muted">Manage your profile, Google AI Studio API key, privacy controls, and data exports.</p>
       </div>
 
       {/* Profile Settings */}
@@ -131,8 +131,8 @@ export const SettingsPage = () => {
             <Input label="Display Name" value={profile.displayName} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} />
             <Input label="Timezone" value={profile.timezone} onChange={(e) => setProfile({ ...profile, timezone: e.target.value })} />
             <Select label="Theme" value={profile.theme} onChange={(e) => setProfile({ ...profile, theme: e.target.value })}>
-              <option value="dark">Dark</option>
               <option value="light">Light</option>
+              <option value="dark">Dark</option>
             </Select>
             <Select label="Week Starts On" value={profile.weekStartsOn} onChange={(e) => setProfile({ ...profile, weekStartsOn: e.target.value })}>
               <option value="monday">Monday</option>
@@ -151,19 +151,19 @@ export const SettingsPage = () => {
         </form>
       </Card>
 
-      {/* AI Integration (Grok xAI) */}
+      {/* AI Integration (Google AI Studio / Gemini) */}
       <Card className="space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-df-text flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-df-accent" /> AI Integration (xAI Grok)
+              <KeyRound className="w-4 h-4 text-df-accent" /> AI Integration (Google AI Studio)
             </h2>
             <p className="text-xs text-df-muted mt-0.5">
-              Keys are encrypted with AES-256-GCM on the server and never returned to the browser.
+              One key powers both AI Coach and Study Notes. Encrypted with AES-256-GCM on the server and never returned to the browser.
             </p>
           </div>
           {aiStatus?.credential?.hasKey && (
-            <Badge className="text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
+            <Badge className="text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
               <CheckCircle2 className="w-3 h-3" /> Saved: {aiStatus.credential.maskedKey}
             </Badge>
           )}
@@ -171,13 +171,13 @@ export const SettingsPage = () => {
 
         <form onSubmit={handleSaveKey} className="space-y-3">
           <label className="block text-xs font-medium text-df-muted">
-            {aiStatus?.credential?.hasKey ? 'Rotate / Replace Grok API Key' : 'Enter your xAI Grok API Key'}
+            {aiStatus?.credential?.hasKey ? 'Rotate / Replace Google AI Studio API Key' : 'Enter your Google AI Studio (Gemini) API Key'}
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <input
                 type={showKey ? 'text' : 'password'}
-                placeholder="xai-..."
+                placeholder="AIza..."
                 value={apiKeyInput}
                 onChange={(e) => setApiKeyInput(e.target.value)}
                 className="w-full h-9 pl-3 pr-9 rounded-lg bg-df-surface border border-df-border text-sm text-df-text font-mono"
@@ -192,6 +192,13 @@ export const SettingsPage = () => {
             </div>
             <Button type="submit" loading={aiSaving}>Save & Validate Key</Button>
           </div>
+          <p className="text-[11px] text-df-muted">
+            Get a free API key from{' '}
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-df-accent underline">
+              Google AI Studio
+            </a>
+            . No server environment variable needed.
+          </p>
         </form>
 
         {aiStatus?.credential?.hasKey && (
@@ -207,11 +214,11 @@ export const SettingsPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-df-border">
           <Select
-            label="Grok Model"
-            value={aiStatus?.settings?.model || 'grok-4.7'}
+            label="Gemini Model"
+            value={aiStatus?.settings?.model || 'gemini-2.0-flash'}
             onChange={(e) => updateAISettings({ model: e.target.value })}
           >
-            {(aiStatus?.availableModels || [{ id: 'grok-4.7', label: 'Grok 4.7 (Recommended)' }]).map((m) => (
+            {(aiStatus?.availableModels || [{ id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Recommended)' }]).map((m) => (
               <option key={m.id} value={m.id}>{m.label}</option>
             ))}
           </Select>
@@ -223,7 +230,7 @@ export const SettingsPage = () => {
                 checked={aiStatus?.settings?.enabled !== false}
                 onChange={(e) => updateAISettings({ enabled: e.target.checked })}
               />
-              Enable AI features across DAYFORGE
+              Enable AI features across DayForge
             </label>
             <label className="flex items-center gap-2 text-xs text-df-text cursor-pointer">
               <input

@@ -100,7 +100,7 @@ export const AICoachPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-df-text">Grok AI Productivity Coach</h1>
+          <h1 className="text-2xl font-semibold text-df-text">Gemini AI Productivity Coach</h1>
           <p className="text-sm text-df-muted">
             Grounded in your actual tasks, habits, goals, and focus records — never fabricated metrics.
           </p>
@@ -116,12 +116,12 @@ export const AICoachPage = () => {
       {!hasReadyKey && (
         <Card className="border-amber-500/30 bg-amber-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-df-text">Configure your Grok API key to activate AI Coaching</p>
+            <p className="text-sm font-semibold text-df-text">Add your Google AI Studio API key to activate AI Coaching & Notes</p>
             <p className="text-xs text-df-muted mt-0.5">
-              Your key is encrypted with AES-256-GCM on the server and used only when you explicitly request AI insights.
+              Your key is encrypted with AES-256-GCM on the server and used only when you explicitly request AI insights or study notes.
             </p>
           </div>
-          <Button size="sm" onClick={() => navigate('/settings')}>Add Grok API Key</Button>
+          <Button size="sm" onClick={() => navigate('/settings')}>Add Gemini API Key</Button>
         </Card>
       )}
 
@@ -129,7 +129,7 @@ export const AICoachPage = () => {
       <div className="flex items-center gap-2 text-xs text-df-muted">
         <ShieldCheck className="w-4 h-4 text-df-success shrink-0" />
         <span>
-          Only relevant productivity summaries are sent to xAI when you click an AI action. Private journal sharing is{' '}
+          Only relevant productivity summaries are sent to Google AI Studio when you click an AI action. Private journal sharing is{' '}
           <strong>{status?.settings?.shareJournalsWithAI ? 'enabled' : 'disabled'}</strong> in Settings.
         </span>
       </div>
@@ -260,7 +260,7 @@ export const AICoachPage = () => {
               </div>
             ))
           )}
-          {loading && <p className="text-xs text-df-muted">Grok is analyzing your productivity records...</p>}
+          {loading && <p className="text-xs text-df-muted">Gemini is analyzing your productivity records...</p>}
         </div>
 
         <form

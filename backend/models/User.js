@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     passwordHash: { type: String, required: true, select: false },
     timezone: { type: String, default: 'UTC' },
-    theme: { type: String, enum: ['dark', 'light'], default: 'dark' },
+    theme: { type: String, enum: ['dark', 'light'], default: 'light' },
     dailyAvailableHours: { type: Number, default: 8, min: 1, max: 20 },
     weekStartsOn: { type: String, enum: ['monday', 'sunday'], default: 'monday' },
     categories: {
@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema(
     },
     aiSettings: {
       enabled: { type: Boolean, default: true },
-      model: { type: String, default: 'grok-4.7' },
+      model: { type: String, default: 'gemini-2.0-flash' },
       shareJournalsWithAI: { type: Boolean, default: false },
       shareNotesWithAI: { type: Boolean, default: false },
     },

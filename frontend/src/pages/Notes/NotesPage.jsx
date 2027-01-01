@@ -575,7 +575,7 @@ export const NotesPage = () => {
           </div>
 
           <p className="text-[11px] text-df-muted">
-            Zero-cost AI ready: works offline with smart structuring, and automatically upgrades when you add a free-tier <code className="font-mono">GEMINI_API_KEY</code> or <code className="font-mono">GROQ_API_KEY</code>.
+            Powered by the same <strong>Google AI Studio (Gemini)</strong> API key saved in your <strong>Settings &rarr; AI Integration</strong>.
           </p>
 
           <div className="flex justify-end gap-2 pt-1">

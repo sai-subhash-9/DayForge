@@ -15,17 +15,17 @@ import {
 
 export const saveCredentials = asyncHandler(async (req, res) => {
   const result = await saveUserApiKey(req.user, req.body);
-  return sendSuccess(res, { credential: result }, 'Grok API key saved securely');
+  return sendSuccess(res, { credential: result }, 'Google AI Studio API key saved securely');
 });
 
 export const validateCredentials = asyncHandler(async (req, res) => {
   const result = await validateSavedApiKey(req.user);
-  return sendSuccess(res, { credential: result }, 'Grok API key is valid');
+  return sendSuccess(res, { credential: result }, 'Google AI Studio API key is valid');
 });
 
 export const deleteCredentials = asyncHandler(async (req, res) => {
   const result = await deleteSavedApiKey(req.user);
-  return sendSuccess(res, { credential: result }, 'Saved Grok API key removed');
+  return sendSuccess(res, { credential: result }, 'Saved Google AI Studio API key removed');
 });
 
 export const getStatus = asyncHandler(async (req, res) => {

@@ -74,7 +74,7 @@ export const generateNote = asyncHandler(async (req, res) => {
   }
 
   const generated = await generateStudyNote({
-    userId: req.user._id,
+    user: req.user,
     rawSource,
     title,
     category,
@@ -107,7 +107,7 @@ export const transformNote = asyncHandler(async (req, res) => {
   if (!note) throw new AppError('Note not found', 404, 'NOTE_NOT_FOUND');
 
   const result = await transformStudyNote({
-    userId: req.user._id,
+    user: req.user,
     note,
     instruction: String(instruction).trim(),
   });

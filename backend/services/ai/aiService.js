@@ -1,9 +1,9 @@
 import AICredential from '../../models/AICredential.js';
 import AIUsage from '../../models/AIUsage.js';
-import { AVAILABLE_GROK_MODELS, env } from '../../config/env.js';
+import { AVAILABLE_GEMINI_MODELS, env } from '../../config/env.js';
 import { AppError } from '../../utils/AppError.js';
 import { encryptSecret, decryptSecret, maskApiKey } from '../../utils/encryption.js';
-import { callGrokResponsesAPI, validateXaiApiKey } from './grokClient.js';
+import { callGeminiAPI, normalizeGeminiModel, validateGeminiApiKey } from './geminiClient.js';
 import { buildProductivityContext } from './aiContextBuilder.js';
 import { formatDateKey, addDaysToDateKey } from '../../utils/dateUtils.js';
 import {
@@ -14,7 +14,7 @@ import {
   aiTaskPreviewOutputSchema,
 } from '../../validators/ai.validator.js';
 
-const SYSTEM_BASE = `You are DAYFORGE AI Coach, an insightful, grounded personal productivity coach.
+const SYSTEM_BASE = `You are DayForge AI Coach, an insightful, grounded personal productivity coach.
 Rules:
 1. Base every claim strictly on the user's actual database records provided in JSON context.
 2. NEVER invent statistics, completion counts, or streaks that are not in the context.
@@ -30,23 +30,23 @@ const parseAndValidateJson = (rawText, zodSchema) => {
   try {
     parsed = JSON.parse(cleaned);
   } catch {
-    throw new AppError('AI returned malformed JSON. Please retry.', 502, 'AI_MALFORMED_JSON');
+    throw new AppError('Gemini returned malformed JSON. Please retry.', 502, 'AI_MALFORMED_JSON');
   }
   const checked = zodSchema.safeParse(parsed);
   if (!checked.success) {
-    throw new AppError('AI response failed schema validation. Please retry.', 502, 'AI_SCHEMA_MISMATCH');
+    throw new AppError('Gemini response failed schema validation. Please retry.', 502, 'AI_SCHEMA_MISMATCH');
   }
   return checked.data;
 };
 
-const getActiveDecryptedKey = async (user) => {
+export const getActiveDecryptedKey = async (user) => {
   if (user.aiSettings?.enabled === false) {
     throw new AppError('AI features are disabled in your Settings. Enable AI to use this feature.', 403, 'AI_DISABLED');
   }
   const cred = await AICredential.findOne({ user: user._id }).select('+encryptedKey +iv +authTag');
   if (!cred) {
     throw new AppError(
-      'No Grok API key configured. Add your xAI API key in Settings -> AI Integration.',
+      'No Google AI Studio API key configured. Add your Gemini API key in Settings -> AI Integration.',
       400,
       'AI_KEY_MISSING'
     );
@@ -56,14 +56,17 @@ const getActiveDecryptedKey = async (user) => {
     iv: cred.iv,
     authTag: cred.authTag,
   });
-  return { apiKey, model: user.aiSettings?.model || env.defaultAiModel };
+  return {
+    apiKey,
+    model: normalizeGeminiModel(user.aiSettings?.model || env.defaultAiModel),
+  };
 };
 
 export const saveUserApiKey = async (user, { apiKey, validateNow = true }) => {
   let isValid = false;
   let lastValidatedAt = null;
   if (validateNow) {
-    const check = await validateXaiApiKey(apiKey);
+    const check = await validateGeminiApiKey(apiKey);
     isValid = Boolean(check.valid);
     lastValidatedAt = new Date();
   }
@@ -75,7 +78,7 @@ export const saveUserApiKey = async (user, { apiKey, validateNow = true }) => {
     { user: user._id },
     {
       user: user._id,
-      provider: 'xai',
+      provider: 'gemini',
       encryptedKey: encrypted.encryptedKey,
       iv: encrypted.iv,
       authTag: encrypted.authTag,
@@ -93,7 +96,7 @@ export const saveUserApiKey = async (user, { apiKey, validateNow = true }) => {
 export const validateSavedApiKey = async (user) => {
   const cred = await AICredential.findOne({ user: user._id }).select('+encryptedKey +iv +authTag');
   if (!cred) {
-    throw new AppError('No saved Grok API key found to validate.', 404, 'AI_KEY_MISSING');
+    throw new AppError('No saved Google AI Studio API key found to validate.', 404, 'AI_KEY_MISSING');
   }
   const apiKey = decryptSecret({
     encryptedKey: cred.encryptedKey,
@@ -102,7 +105,8 @@ export const validateSavedApiKey = async (user) => {
   });
 
   try {
-    await validateXaiApiKey(apiKey);
+    await validateGeminiApiKey(apiKey);
+    cred.provider = 'gemini';
     cred.isValid = true;
     cred.lastValidatedAt = new Date();
     await cred.save();
@@ -137,13 +141,18 @@ export const getAIStatusAndUsage = async (user) => {
         },
       },
     ]),
-    AIUsage.find({ user: user._id }).sort({ createdAt: -1 }).limit(10).select('feature model totalTokens cached status createdAt'),
+    AIUsage.find({ user: user._id })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select('feature model totalTokens cached status createdAt'),
   ]);
+
+  const normalizedModel = normalizeGeminiModel(user.aiSettings?.model || env.defaultAiModel);
 
   return {
     credential: cred ? cred.toMaskedJSON() : { hasKey: false, isValid: false },
-    settings: user.aiSettings,
-    availableModels: AVAILABLE_GROK_MODELS,
+    settings: { ...user.aiSettings?.toObject?.(), ...user.aiSettings, model: normalizedModel },
+    availableModels: AVAILABLE_GEMINI_MODELS,
     defaultModel: env.defaultAiModel,
     usage: usageAgg[0] || {
       totalRequests: 0,
@@ -170,7 +179,7 @@ export const runAICoachChat = async (user, { message, history = [], includeJourn
     { role: 'user', content: message },
   ];
 
-  const result = await callGrokResponsesAPI({
+  const result = await callGeminiAPI({
     userId: user._id,
     apiKey,
     feature: 'chat',
@@ -190,28 +199,15 @@ export const generateDailyInsight = async (user) => {
   const { apiKey, model } = await getActiveDecryptedKey(user);
   const context = await buildProductivityContext(user, { scope: 'weekly' });
 
-  const result = await callGrokResponsesAPI({
+  const result = await callGeminiAPI({
     userId: user._id,
     apiKey,
     feature: 'daily_insight',
     model,
     useCache: true,
-    instructions: SYSTEM_BASE,
+    jsonMode: true,
+    instructions: `${SYSTEM_BASE}\nReturn STRICT JSON only with keys: "headline", "insight", "focusRecommendation", "categorySpotlight".`,
     input: `Analyze this user's actual weekly productivity data and return ONE personalized daily insight card:\n${JSON.stringify(context)}`,
-    jsonSchema: {
-      name: 'daily_insight',
-      schema: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['headline', 'insight', 'focusRecommendation', 'categorySpotlight'],
-        properties: {
-          headline: { type: 'string' },
-          insight: { type: 'string' },
-          focusRecommendation: { type: 'string' },
-          categorySpotlight: { type: 'string' },
-        },
-      },
-    },
   });
 
   const data = parseAndValidateJson(result.text, aiDailyInsightOutputSchema);
@@ -222,38 +218,14 @@ export const generateAIWeeklyReview = async (user) => {
   const { apiKey, model } = await getActiveDecryptedKey(user);
   const context = await buildProductivityContext(user, { scope: 'weekly', includeJournals: true });
 
-  const result = await callGrokResponsesAPI({
+  const result = await callGeminiAPI({
     userId: user._id,
     apiKey,
     feature: 'weekly_review',
     model,
-    instructions: SYSTEM_BASE,
+    jsonMode: true,
+    instructions: `${SYSTEM_BASE}\nReturn STRICT JSON only with keys: "weeklySummary" (string), "biggestAchievements" (string[]), "weakestAreas" (string[]), "repeatedProblems" (string[]), "positivePatterns" (string[]), "recommendedAdjustments" (string[]), "suggestedNextWeekPriorities" (string[]).`,
     input: `Generate a structured weekly productivity review from these real records:\n${JSON.stringify(context)}`,
-    jsonSchema: {
-      name: 'weekly_review',
-      schema: {
-        type: 'object',
-        additionalProperties: false,
-        required: [
-          'weeklySummary',
-          'biggestAchievements',
-          'weakestAreas',
-          'repeatedProblems',
-          'positivePatterns',
-          'recommendedAdjustments',
-          'suggestedNextWeekPriorities',
-        ],
-        properties: {
-          weeklySummary: { type: 'string' },
-          biggestAchievements: { type: 'array', items: { type: 'string' } },
-          weakestAreas: { type: 'array', items: { type: 'string' } },
-          repeatedProblems: { type: 'array', items: { type: 'string' } },
-          positivePatterns: { type: 'array', items: { type: 'string' } },
-          recommendedAdjustments: { type: 'array', items: { type: 'string' } },
-          suggestedNextWeekPriorities: { type: 'array', items: { type: 'string' } },
-        },
-      },
-    },
   });
 
   return {
@@ -267,40 +239,14 @@ export const generateAIMonthlyReview = async (user) => {
   const { apiKey, model } = await getActiveDecryptedKey(user);
   const context = await buildProductivityContext(user, { scope: 'monthly', includeJournals: true });
 
-  const result = await callGrokResponsesAPI({
+  const result = await callGeminiAPI({
     userId: user._id,
     apiKey,
     feature: 'monthly_review',
     model,
-    instructions: SYSTEM_BASE,
+    jsonMode: true,
+    instructions: `${SYSTEM_BASE}\nReturn STRICT JSON only with keys: "personalProgress" (string), "consistencyPatterns" (string[]), "strongestCategories" (string[]), "neglectedCategories" (string[]), "goalDevelopment" (string), "recurringObstacles" (string[]), "practicalRecommendations" (string[]), "monthOverMonthComparison" (string).`,
     input: `Generate a structured monthly productivity report comparing with the previous month using these real records:\n${JSON.stringify(context)}`,
-    jsonSchema: {
-      name: 'monthly_review',
-      schema: {
-        type: 'object',
-        additionalProperties: false,
-        required: [
-          'personalProgress',
-          'consistencyPatterns',
-          'strongestCategories',
-          'neglectedCategories',
-          'goalDevelopment',
-          'recurringObstacles',
-          'practicalRecommendations',
-          'monthOverMonthComparison',
-        ],
-        properties: {
-          personalProgress: { type: 'string' },
-          consistencyPatterns: { type: 'array', items: { type: 'string' } },
-          strongestCategories: { type: 'array', items: { type: 'string' } },
-          neglectedCategories: { type: 'array', items: { type: 'string' } },
-          goalDevelopment: { type: 'string' },
-          recurringObstacles: { type: 'array', items: { type: 'string' } },
-          practicalRecommendations: { type: 'array', items: { type: 'string' } },
-          monthOverMonthComparison: { type: 'string' },
-        },
-      },
-    },
   });
 
   return {
@@ -316,51 +262,14 @@ export const generateAITomorrowPlan = async (user, options = {}) => {
   const todayKey = formatDateKey(new Date(), user.timezone);
   const targetDateKey = options.targetDateKey || addDaysToDateKey(todayKey, 1);
 
-  const result = await callGrokResponsesAPI({
+  const result = await callGeminiAPI({
     userId: user._id,
     apiKey,
     feature: 'tomorrow_plan',
     model,
-    instructions: `${SYSTEM_BASE}\nNever exceed the user's dailyAvailableHours (${user.dailyAvailableHours}h = ${user.dailyAvailableHours * 60} mins). Return a realistic proposed plan for user approval.`,
+    jsonMode: true,
+    instructions: `${SYSTEM_BASE}\nNever exceed the user's dailyAvailableHours (${user.dailyAvailableHours}h = ${user.dailyAvailableHours * 60} mins). Return STRICT JSON only with keys: "dailyIntention" (string), "estimatedTotalMinutes" (number), "rationale" (string), "topThreePriorities" (string[], max 3), "proposedTasks" (array of {title, category, priority: "critical"|"high"|"medium"|"low", estimatedDuration (number), scheduledTime (HH:mm or ""), reason}), "recommendedHabits" (string[]).`,
     input: `Suggest a realistic plan for ${targetDateKey}. User preferences: ${JSON.stringify(options)}.\nProductivity context:\n${JSON.stringify(context)}`,
-    jsonSchema: {
-      name: 'tomorrow_plan',
-      schema: {
-        type: 'object',
-        additionalProperties: false,
-        required: [
-          'dailyIntention',
-          'estimatedTotalMinutes',
-          'rationale',
-          'topThreePriorities',
-          'proposedTasks',
-          'recommendedHabits',
-        ],
-        properties: {
-          dailyIntention: { type: 'string' },
-          estimatedTotalMinutes: { type: 'number' },
-          rationale: { type: 'string' },
-          topThreePriorities: { type: 'array', items: { type: 'string' } },
-          proposedTasks: {
-            type: 'array',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['title', 'category', 'priority', 'estimatedDuration', 'scheduledTime', 'reason'],
-              properties: {
-                title: { type: 'string' },
-                category: { type: 'string' },
-                priority: { type: 'string', enum: ['critical', 'high', 'medium', 'low'] },
-                estimatedDuration: { type: 'number' },
-                scheduledTime: { type: 'string' },
-                reason: { type: 'string' },
-              },
-            },
-          },
-          recommendedHabits: { type: 'array', items: { type: 'string' } },
-        },
-      },
-    },
   });
 
   return {
@@ -376,40 +285,14 @@ export const generateTaskPreviewFromText = async (user, prompt) => {
   const todayKey = formatDateKey(new Date(), user.timezone);
   const tomorrowKey = addDaysToDateKey(todayKey, 1);
 
-  const result = await callGrokResponsesAPI({
+  const result = await callGeminiAPI({
     userId: user._id,
     apiKey,
     feature: 'task_preview',
     model,
-    instructions: `Extract a structured task from natural language. Today is ${todayKey}, tomorrow is ${tomorrowKey}, timezone is ${user.timezone}. Available categories: ${user.categories.join(', ')}. Use HH:mm 24-hour format for scheduledTime if specified.`,
+    jsonMode: true,
+    instructions: `Extract a structured task from natural language. Today is ${todayKey}, tomorrow is ${tomorrowKey}, timezone is ${user.timezone}. Available categories: ${user.categories.join(', ')}. Return STRICT JSON only with keys: "title" (string), "description" (string), "scheduledDate" (YYYY-MM-DD or ""), "scheduledTime" (HH:mm 24h or ""), "estimatedDuration" (number), "category" (string), "priority" ("critical"|"high"|"medium"|"low"), "confidenceNote" (string).`,
     input: prompt,
-    jsonSchema: {
-      name: 'task_preview',
-      schema: {
-        type: 'object',
-        additionalProperties: false,
-        required: [
-          'title',
-          'description',
-          'scheduledDate',
-          'scheduledTime',
-          'estimatedDuration',
-          'category',
-          'priority',
-          'confidenceNote',
-        ],
-        properties: {
-          title: { type: 'string' },
-          description: { type: 'string' },
-          scheduledDate: { type: 'string' },
-          scheduledTime: { type: 'string' },
-          estimatedDuration: { type: 'number' },
-          category: { type: 'string' },
-          priority: { type: 'string', enum: ['critical', 'high', 'medium', 'low'] },
-          confidenceNote: { type: 'string' },
-        },
-      },
-    },
   });
 
   return {
