@@ -66,7 +66,8 @@ export const mapGeminiError = (err) => {
     }
     return new AppError(apiMsg || 'Invalid request to Google AI Studio.', 400, 'AI_BAD_REQUEST');
   }
-  return new AppError('Google AI Studio returned an unexpected error. Please try again.', 502, 'AI_UPSTREAM_ERROR');
+  const detail = apiMsg ? ` (${status}: ${String(apiMsg).slice(0, 180)})` : ` (HTTP ${status})`;
+  return new AppError(`Google AI Studio error${detail}. Please try again or switch model in Settings.`, 502, 'AI_UPSTREAM_ERROR');
 };
 
 const extractGeminiText = (data) => {
@@ -156,25 +157,43 @@ export const callGeminiAPI = async ({
   const { systemText, contents } = toGeminiContents(input);
   const fullSystem = [instructions, systemText].filter(Boolean).join('\n\n');
 
-  const payload = {
-    contents,
-    generationConfig: {
-      temperature,
-      maxOutputTokens,
-      ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-    },
-  };
-  if (fullSystem) {
-    payload.systemInstruction = { parts: [{ text: fullSystem }] };
-  }
-
-  try {
-    const url = `${env.geminiApiBaseUrl}/models/${encodeURIComponent(activeModel)}:generateContent`;
-    const response = await axios.post(url, payload, {
+  const sendToModel = async (targetModel) => {
+    const payload = {
+      contents,
+      generationConfig: {
+        maxOutputTokens,
+        ...(targetModel !== 'gemini-3.8-flash' ? { temperature } : {}),
+        ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
+      },
+    };
+    if (fullSystem) {
+      payload.systemInstruction = { parts: [{ text: fullSystem }] };
+    }
+    const url = `${env.geminiApiBaseUrl}/models/${encodeURIComponent(targetModel)}:generateContent`;
+    return axios.post(url, payload, {
       params: { key: apiKey },
       timeout: env.aiRequestTimeoutMs,
       headers: { 'Content-Type': 'application/json' },
     });
+  };
+
+  let usedModel = activeModel;
+  try {
+    let response;
+    try {
+      response = await sendToModel(activeModel);
+    } catch (firstErr) {
+      const firstStatus = firstErr?.response?.status;
+      if (
+        activeModel !== 'gemini-3.5-flash-lite' &&
+        (firstStatus === 500 || firstStatus === 502 || firstStatus === 503 || firstStatus === 404)
+      ) {
+        usedModel = 'gemini-3.5-flash-lite';
+        response = await sendToModel(usedModel);
+      } else {
+        throw firstErr;
+      }
+    }
 
     const text = extractGeminiText(response.data);
     if (!text) {
@@ -189,7 +208,7 @@ export const callGeminiAPI = async ({
     await AIUsage.create({
       user: userId,
       feature,
-      model: activeModel,
+      model: usedModel,
       inputTokens,
       outputTokens,
       totalTokens,
@@ -201,7 +220,7 @@ export const callGeminiAPI = async ({
     const result = {
       text,
       usage: { inputTokens, outputTokens, totalTokens },
-      model: activeModel,
+      model: usedModel,
       cached: false,
     };
     if (cacheKey) {
@@ -209,11 +228,14 @@ export const callGeminiAPI = async ({
     }
     return result;
   } catch (err) {
+    const status = err?.response?.status;
+    const msg = err?.response?.data?.error?.message || err?.message || 'unknown';
+    console.error('[DAYFORGE GEMINI ERROR]', { model: usedModel, feature, status, message: String(msg).slice(0, 200) });
     const mapped = mapGeminiError(err);
     await AIUsage.create({
       user: userId,
       feature,
-      model: activeModel,
+      model: usedModel,
       latencyMs: Date.now() - startedAt,
       status: 'error',
       errorCode: mapped.code,
