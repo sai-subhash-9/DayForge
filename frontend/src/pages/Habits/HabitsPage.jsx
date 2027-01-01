@@ -155,8 +155,8 @@ export const HabitsPage = () => {
               </div>
 
               {/* Tactile 7-Day Ritual Matrix */}
-              <div className="flex items-center gap-4 flex-wrap">
-                <div className="flex items-center gap-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 w-full lg:w-auto">
+                <div className="grid grid-cols-7 gap-1.5 w-full sm:w-auto">
                   {last7Keys.map((dk) => {
                     const done = (h.last7Days || []).includes(dk);
                     const isToday = dk === todayKey;
@@ -167,7 +167,7 @@ export const HabitsPage = () => {
                         key={dk}
                         onClick={() => toggleDate(h, dk, done)}
                         title={dk}
-                        className={`w-9 h-12 rounded-xl border flex flex-col items-center justify-center transition-all ${
+                        className={`w-full sm:w-9 h-12 rounded-xl border flex flex-col items-center justify-center transition-all ${
                           poppedKey === k ? 'df-check-pop' : ''
                         } ${
                           done
@@ -189,37 +189,39 @@ export const HabitsPage = () => {
                   })}
                 </div>
 
-                <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-df-secondary/10 border border-df-secondary/20 text-df-secondary text-xs font-semibold min-w-[56px] justify-center">
-                  <Flame className="w-3.5 h-3.5 fill-current" /> {h.currentStreak}d
-                </div>
+                <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
+                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-df-secondary/10 border border-df-secondary/20 text-df-secondary text-xs font-semibold min-w-[56px] justify-center">
+                    <Flame className="w-3.5 h-3.5 fill-current" /> {h.currentStreak}d
+                  </div>
 
-                <div className="flex items-center gap-0.5">
-                  <button onClick={() => openHistory(h)} className="p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface" title="90-day analytics">
-                    <BarChart2 className="w-4 h-4" />
-                  </button>
-                  {h.status === 'active' ? (
-                    <button onClick={() => updateHabitStatus(h, 'paused')} className="p-1.5 rounded-md text-df-muted hover:text-df-warning hover:bg-df-surface" title="Pause">
-                      <Pause className="w-4 h-4" />
+                  <div className="flex items-center gap-0.5">
+                    <button onClick={() => openHistory(h)} className="p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface" title="90-day analytics">
+                      <BarChart2 className="w-4 h-4" />
                     </button>
-                  ) : (
-                    <button onClick={() => updateHabitStatus(h, 'active')} className="p-1.5 rounded-md text-df-muted hover:text-df-accent hover:bg-df-surface" title="Resume">
-                      <Play className="w-4 h-4" />
+                    {h.status === 'active' ? (
+                      <button onClick={() => updateHabitStatus(h, 'paused')} className="p-1.5 rounded-md text-df-muted hover:text-df-warning hover:bg-df-surface" title="Pause">
+                        <Pause className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button onClick={() => updateHabitStatus(h, 'active')} className="p-1.5 rounded-md text-df-muted hover:text-df-accent hover:bg-df-surface" title="Resume">
+                        <Play className="w-4 h-4" />
+                      </button>
+                    )}
+                    <button onClick={() => updateHabitStatus(h, 'archived')} className="p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface" title="Archive">
+                      <Archive className="w-4 h-4" />
                     </button>
-                  )}
-                  <button onClick={() => updateHabitStatus(h, 'archived')} className="p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface" title="Archive">
-                    <Archive className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await habitAPI.remove(h._id);
-                      toast.success('Habit removed');
-                      load();
-                    }}
-                    className="p-1.5 rounded-md text-df-muted hover:text-df-danger hover:bg-df-surface"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    <button
+                      onClick={async () => {
+                        await habitAPI.remove(h._id);
+                        toast.success('Habit removed');
+                        load();
+                      }}
+                      className="p-1.5 rounded-md text-df-muted hover:text-df-danger hover:bg-df-surface"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </Card>

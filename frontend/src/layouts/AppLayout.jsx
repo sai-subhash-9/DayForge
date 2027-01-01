@@ -220,27 +220,28 @@ export const AppLayout = () => {
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 px-4 lg:px-7 border-b border-df-border bg-df-bg/85 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+        <header className="h-14 px-3.5 sm:px-6 lg:px-7 border-b border-df-border bg-df-bg/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface"
+              className="lg:hidden p-2 -ml-1 rounded-lg text-df-muted hover:text-df-text hover:bg-df-surface shrink-0"
+              aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <button
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 h-8.5 py-1.5 px-3 rounded-lg bg-df-card border border-df-border text-xs text-df-muted hover:text-df-text transition-colors w-44 sm:w-64 df-paper-shadow"
+              className="flex items-center gap-2 h-9 px-3 rounded-lg bg-df-card border border-df-border text-xs text-df-muted hover:text-df-text transition-colors flex-1 min-w-0 max-w-[260px] df-paper-shadow"
             >
-              <Search className="w-3.5 h-3.5" />
-              <span className="flex-1 text-left truncate">Search workspace...</span>
-              <kbd className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-df-surface border border-df-border font-mono">
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <span className="flex-1 text-left truncate">Search...</span>
+              <kbd className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-df-surface border border-df-border font-mono shrink-0">
                 ⌘K
               </kbd>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => navigate('/notes')}
               className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-df-border bg-df-card hover:bg-df-surface text-df-text text-xs font-medium transition-colors"
@@ -250,25 +251,54 @@ export const AppLayout = () => {
             </button>
             <button
               onClick={() => setQuickTaskOpen(true)}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-df-accent hover:bg-df-accentHover text-white text-xs font-medium transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-9 w-9 sm:h-8 sm:w-auto sm:px-3 rounded-lg bg-df-accent hover:bg-df-accentHover text-white text-xs font-medium transition-colors"
+              aria-label="Quick task"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">Quick Task</span>
             </button>
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg bg-df-card border border-df-border text-df-muted hover:text-df-text transition-colors"
+              className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg bg-df-card border border-df-border text-df-muted hover:text-df-text transition-colors"
               title="Toggle light/dark theme"
+              aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <Moon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1280px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1280px] w-full mx-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-df-card/95 backdrop-blur-md border-t border-df-border grid grid-cols-5 df-safe-bottom"
+      >
+        {[
+          { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
+          { to: '/tasks', label: 'Tasks', icon: CheckSquare },
+          { to: '/notes', label: 'Notes', icon: NotebookPen },
+          { to: '/diary', label: 'Diary', icon: Feather },
+          { to: '/focus', label: 'Focus', icon: Timer },
+        ].map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
+                isActive ? 'text-df-accent' : 'text-df-muted'
+              }`
+            }
+          >
+            <Icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
       <TaskModal open={quickTaskOpen} onClose={() => setQuickTaskOpen(false)} onSave={handleQuickCreate} />

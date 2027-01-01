@@ -209,9 +209,9 @@ export const DashboardPage = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           {/* Momentum XP Card */}
-          <div className="px-3.5 py-2 rounded-xl bg-df-card border border-df-border df-paper-shadow min-w-[180px]">
+          <div className="px-3.5 py-2 rounded-xl bg-df-card border border-df-border df-paper-shadow flex-1 min-w-[150px] sm:flex-none sm:min-w-[180px]">
             <div className="flex items-center justify-between text-[11px] mb-1.5">
               <span className="font-semibold text-df-text">Level {level}</span>
               <span className="font-mono text-df-accent">{xp} XP</span>
@@ -225,33 +225,35 @@ export const DashboardPage = () => {
           </div>
 
           {bestStreak > 0 && (
-            <div className="px-3 py-2 rounded-xl bg-df-secondary/10 border border-df-secondary/25 inline-flex items-center gap-1.5 text-xs font-semibold text-df-secondary">
+            <div className="px-3 py-2 rounded-xl bg-df-secondary/10 border border-df-secondary/25 inline-flex items-center gap-1.5 text-xs font-semibold text-df-secondary shrink-0">
               <Flame className="w-4 h-4 fill-current" />
               <span>{bestStreak}d streak</span>
             </div>
           )}
 
-          <Button onClick={() => { setEditingTask(null); setTaskModalOpen(true); }}>
+          <Button onClick={() => { setEditingTask(null); setTaskModalOpen(true); }} className="shrink-0">
             <Plus className="w-4 h-4" /> New Task
           </Button>
         </div>
       </div>
 
       {/* Quick Action Studio Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {quickActions.map(({ label, desc, icon: Icon, accent, onClick }) => (
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+        {quickActions.map(({ label, desc, icon: Icon, accent, onClick }, idx) => (
           <button
             key={label}
             onClick={onClick}
             disabled={label === 'Thinking...'}
-            className="text-left p-3.5 rounded-xl bg-df-card border border-df-border df-paper-shadow df-interactive-card flex items-center gap-3 disabled:opacity-60"
+            className={`text-left p-3 sm:p-3.5 rounded-xl bg-df-card border border-df-border df-paper-shadow df-interactive-card flex items-center gap-2.5 sm:gap-3 disabled:opacity-60 ${
+              idx === quickActions.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+            }`}
           >
-            <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${accent}`}>
+            <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 ${accent}`}>
               <Icon className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-df-text truncate">{label}</p>
-              <p className="text-[11px] text-df-muted truncate">{desc}</p>
+              <p className="text-[12px] sm:text-[13px] font-semibold text-df-text truncate">{label}</p>
+              <p className="text-[10px] sm:text-[11px] text-df-muted truncate">{desc}</p>
             </div>
           </button>
         ))}

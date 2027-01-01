@@ -263,12 +263,12 @@ export const DiaryPage = () => {
         {/* Diary Sheet Editor */}
         <form
           onSubmit={handleSave}
-          className="lg:col-span-8 bg-df-card border border-df-border rounded-xl df-paper-shadow p-6 sm:p-8 space-y-6"
+          className="lg:col-span-8 bg-df-card border border-df-border rounded-xl df-paper-shadow p-4 sm:p-8 space-y-5 sm:space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-df-border">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-df-border">
+            <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-df-surface border border-df-border">
-                <Calendar className="w-3.5 h-3.5 text-df-muted" />
+                <Calendar className="w-3.5 h-3.5 text-df-muted shrink-0" />
                 <input
                   type="date"
                   value={dateKey}

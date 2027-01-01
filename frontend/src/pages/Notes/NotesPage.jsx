@@ -493,16 +493,16 @@ export const NotesPage = () => {
                     e.preventDefault();
                     handleTransform();
                   }}
-                  className="flex items-center gap-2"
+                  className="flex flex-col sm:flex-row sm:items-center gap-2"
                 >
                   <input
                     value={followUp}
                     onChange={(e) => setFollowUp(e.target.value)}
                     disabled={transforming}
-                    placeholder="Ask AI to edit or transform this note (e.g. 'Add Java code + dry run table')..."
-                    className="flex-1 h-9 px-3 rounded-lg bg-df-card border border-df-border text-xs text-df-text placeholder:text-df-muted focus:outline-none focus:ring-2 focus:ring-df-accent/25"
+                    placeholder="Ask AI to edit or transform this note..."
+                    className="flex-1 min-w-0 h-10 sm:h-9 px-3 rounded-lg bg-df-card border border-df-border text-xs text-df-text placeholder:text-df-muted focus:outline-none focus:ring-2 focus:ring-df-accent/25"
                   />
-                  <Button type="submit" size="sm" disabled={transforming || followUp.trim().length < 3}>
+                  <Button type="submit" size="sm" className="w-full sm:w-auto shrink-0" disabled={transforming || followUp.trim().length < 3}>
                     {transforming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                     <span>Transform</span>
                   </Button>

@@ -176,7 +176,7 @@ export const FocusPage = () => {
               <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-df-muted mb-1">
                 {running ? 'In Session' : 'Ready'}
               </span>
-              <span className="font-mono text-6xl font-medium tracking-tight text-df-text tabular-nums">
+              <span className="font-mono text-5xl sm:text-6xl font-medium tracking-tight text-df-text tabular-nums">
                 {mm}:{ss}
               </span>
               <span className="text-[11px] text-df-muted mt-2">
@@ -187,7 +187,7 @@ export const FocusPage = () => {
 
           {/* Quick Duration Chips */}
           {sessionType === 'work' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap justify-center items-center gap-2">
               {QUICK_MINS.map((m) => (
                 <button
                   key={m}
@@ -214,7 +214,7 @@ export const FocusPage = () => {
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap justify-center items-center gap-2.5 sm:gap-3 w-full">
             <Button
               size="lg"
               className="px-7"
