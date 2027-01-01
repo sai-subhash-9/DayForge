@@ -157,12 +157,14 @@ export const callGeminiAPI = async ({
   const { systemText, contents } = toGeminiContents(input);
   const fullSystem = [instructions, systemText].filter(Boolean).join('\n\n');
 
-  const sendToModel = async (targetModel) => {
+  const sendToModel = async (targetModel, timeoutMs = env.aiRequestTimeoutMs) => {
     const payload = {
       contents,
       generationConfig: {
         maxOutputTokens,
-        ...(targetModel !== 'gemini-3.8-flash' ? { temperature } : {}),
+        ...(targetModel !== 'gemini-3.8-flash'
+          ? { temperature }
+          : { thinkingConfig: { thinkingLevel: 'LOW' } }),
         ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
       },
     };
@@ -172,7 +174,7 @@ export const callGeminiAPI = async ({
     const url = `${env.geminiApiBaseUrl}/models/${encodeURIComponent(targetModel)}:generateContent`;
     return axios.post(url, payload, {
       params: { key: apiKey },
-      timeout: env.aiRequestTimeoutMs,
+      timeout: timeoutMs,
       headers: { 'Content-Type': 'application/json' },
     });
   };
@@ -181,15 +183,18 @@ export const callGeminiAPI = async ({
   try {
     let response;
     try {
-      response = await sendToModel(activeModel);
+      const firstTimeout = activeModel !== 'gemini-3.5-flash-lite' ? 20000 : env.aiRequestTimeoutMs;
+      response = await sendToModel(activeModel, firstTimeout);
     } catch (firstErr) {
       const firstStatus = firstErr?.response?.status;
+      const isTimeout =
+        firstErr?.code === 'ECONNABORTED' || String(firstErr?.message || '').toLowerCase().includes('timeout');
       if (
         activeModel !== 'gemini-3.5-flash-lite' &&
-        (firstStatus === 500 || firstStatus === 502 || firstStatus === 503 || firstStatus === 404)
+        (isTimeout || firstStatus === 500 || firstStatus === 502 || firstStatus === 503 || firstStatus === 404)
       ) {
         usedModel = 'gemini-3.5-flash-lite';
-        response = await sendToModel(usedModel);
+        response = await sendToModel(usedModel, 25000);
       } else {
         throw firstErr;
       }
