@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Check, Plus, X, Sun, Moon, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input, Select } from '../../components/ui/Input';
-import { Check, Plus, X } from 'lucide-react';
 
 const DEFAULT_CATEGORIES = [
   'Career and Technical Development',
@@ -24,7 +24,7 @@ export const OnboardingPage = () => {
 
   const [displayName, setDisplayName] = useState(user?.displayName || user?.fullName?.split(' ')[0] || '');
   const [timezone, setTimezone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
-  const [theme, setTheme] = useState(user?.theme || 'dark');
+  const [theme, setTheme] = useState(user?.theme || 'light');
   const [dailyAvailableHours, setDailyAvailableHours] = useState(user?.dailyAvailableHours || 8);
   const [weekStartsOn, setWeekStartsOn] = useState(user?.weekStartsOn || 'monday');
   const [categories, setCategories] = useState(user?.categories?.length ? user.categories : DEFAULT_CATEGORIES);
@@ -54,7 +54,7 @@ export const OnboardingPage = () => {
           : goalsText.split('\n').map((s) => s.trim()).filter(Boolean),
         onboardingCompleted: true,
       });
-      toast.success('Workspace configured. Welcome to DAYFORGE.');
+      toast.success('Your desk is ready. Welcome to DayForge.');
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.message);
@@ -65,28 +65,33 @@ export const OnboardingPage = () => {
 
   return (
     <div className="min-h-screen bg-df-bg py-10 px-4 flex items-center justify-center">
-      <Card className="w-full max-w-2xl space-y-6" padding="p-6 sm:p-8">
-        <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-df-accent">Workspace Setup</span>
-          <h1 className="text-2xl font-semibold text-df-text mt-1">Configure your productivity system</h1>
-          <p className="text-sm text-df-muted mt-1">
-            Personalize your schedule boundaries and life categories. Everything can be adjusted anytime in Settings.
+      <Card className="w-full max-w-2xl space-y-7" padding="p-6 sm:p-9">
+        <div className="space-y-1.5 border-b border-df-border pb-5">
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-7 h-7 rounded-lg bg-df-accent text-white font-serif font-semibold flex items-center justify-center text-sm">
+              D
+            </div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-df-accent">
+              First-time setup
+            </span>
+          </div>
+          <h1 className="font-serif text-3xl font-semibold text-df-text leading-tight">
+            Shape your desk around your day
+          </h1>
+          <p className="text-sm text-df-muted">
+            Everything here can be refined anytime in Settings.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+          <Input label="What should we call you?" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           <Input label="Time zone" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
-          <Select label="Preferred theme" value={theme} onChange={(e) => setTheme(e.target.value)}>
-            <option value="dark">Dark (Refined Charcoal)</option>
-            <option value="light">Light (Warm Minimal)</option>
-          </Select>
           <Select label="Start of the week" value={weekStartsOn} onChange={(e) => setWeekStartsOn(e.target.value)}>
             <option value="monday">Monday</option>
             <option value="sunday">Sunday</option>
           </Select>
           <Input
-            label="Daily available working hours"
+            label="Focused hours available per day"
             type="number"
             min={1}
             max={18}
@@ -95,13 +100,55 @@ export const OnboardingPage = () => {
           />
         </div>
 
+        {/* Visual Theme Picker */}
         <div className="space-y-2">
-          <label className="block text-xs font-medium text-df-muted">Life & Development Categories</label>
+          <label className="block text-xs font-medium text-df-muted">Appearance</label>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all ${
+                theme === 'light'
+                  ? 'border-df-accent bg-df-accentSoft/60'
+                  : 'border-df-border bg-df-bg hover:border-df-accent/40'
+              }`}
+            >
+              <div className="w-9 h-9 rounded-lg bg-[#f6f4ef] border border-[#e1dcd2] flex items-center justify-center text-[#2b5b4e]">
+                <Sun className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-df-text">Warm Paper</p>
+                <p className="text-[11px] text-df-muted">Calm daylight editorial</p>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all ${
+                theme === 'dark'
+                  ? 'border-df-accent bg-df-accentSoft/60'
+                  : 'border-df-border bg-df-bg hover:border-df-accent/40'
+              }`}
+            >
+              <div className="w-9 h-9 rounded-lg bg-[#141513] border border-[#31352f] flex items-center justify-center text-[#6fa393]">
+                <Moon className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-df-text">Deep Charcoal</p>
+                <p className="text-[11px] text-df-muted">Quiet late-night focus</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Categories */}
+        <div className="space-y-2.5">
+          <label className="block text-xs font-medium text-df-muted">Life & Focus Areas</label>
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
               <span
                 key={cat}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-df-surface border border-df-border text-xs text-df-text"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-df-bg border border-df-border text-xs text-df-text"
               >
                 {cat}
                 {categories.length > 1 && (
@@ -126,28 +173,30 @@ export const OnboardingPage = () => {
                   addCategory();
                 }
               }}
-              placeholder="Add custom category..."
-              className="flex-1 h-9 px-3 rounded-lg bg-df-surface border border-df-border text-sm text-df-text"
+              placeholder="Add custom focus area..."
+              className="flex-1 h-9 px-3 rounded-lg bg-df-bg border border-df-border text-sm text-df-text focus:outline-none focus:ring-2 focus:ring-df-accent/25"
             />
             <Button variant="secondary" onClick={addCategory}><Plus className="w-4 h-4" /> Add</Button>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-df-muted">Personal goals (optional, one per line)</label>
+          <label className="block text-xs font-medium text-df-muted">
+            Current intentions (optional, one per line)
+          </label>
           <textarea
             rows={3}
             value={goalsText}
             onChange={(e) => setGoalsText(e.target.value)}
-            placeholder="Ship my portfolio project&#10;Exercise 4 times a week&#10;Read 12 books this year"
-            className="w-full px-3 py-2 rounded-lg bg-df-surface border border-df-border text-sm text-df-text"
+            placeholder="Solve 100 DSA problems&#10;Ship my side project&#10;Write in my diary twice a week"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-df-bg border border-df-border text-sm text-df-text focus:outline-none focus:ring-2 focus:ring-df-accent/25"
           />
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-df-border">
           <Button variant="ghost" onClick={() => finish(true)} disabled={saving}>Skip optional</Button>
           <Button onClick={() => finish(false)} loading={saving}>
-            <Check className="w-4 h-4" /> Enter DAYFORGE
+            <Check className="w-4 h-4" /> Open DayForge <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
       </Card>

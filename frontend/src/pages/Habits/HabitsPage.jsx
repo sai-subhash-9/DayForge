@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, Flame, CheckCircle2, Circle, Pause, Play, Archive, BarChart2, Trash2 } from 'lucide-react';
 import { habitAPI } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -9,6 +10,11 @@ import { Modal } from '../../components/ui/Modal';
 import { Input, Select } from '../../components/ui/Input';
 import { addDaysKey, getTodayKey } from '../../utils/formatters';
 
+const dayLetter = (dateKey) => {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2);
+};
+
 export const HabitsPage = () => {
   const { user, refreshUser } = useAuth();
   const toast = useToast();
@@ -17,6 +23,7 @@ export const HabitsPage = () => {
   const [statusFilter, setStatusFilter] = useState('active');
   const [createOpen, setCreateOpen] = useState(false);
   const [historyModal, setHistoryModal] = useState(null);
+  const [poppedKey, setPoppedKey] = useState('');
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -47,7 +54,7 @@ export const HabitsPage = () => {
     if (!form.name.trim()) return;
     try {
       await habitAPI.create({ ...form, target: Number(form.target) || 1 });
-      toast.success('Habit created');
+      toast.success('Habit added');
       setForm({ name: '', description: '', category: 'Personal Development', frequency: 'daily', target: 1, targetUnit: 'times' });
       setCreateOpen(false);
       load();
@@ -57,6 +64,11 @@ export const HabitsPage = () => {
   };
 
   const toggleDate = async (habit, dateKey, currentlyDone) => {
+    if (!currentlyDone) {
+      const k = `${habit._id}-${dateKey}`;
+      setPoppedKey(k);
+      setTimeout(() => setPoppedKey(''), 320);
+    }
     try {
       await habitAPI.log(habit._id, { dateKey, completed: !currentlyDone });
       await Promise.all([load(), refreshUser()]);
@@ -81,17 +93,29 @@ export const HabitsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22 }}
+      className="space-y-6"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-df-text">Habit Tracker</h1>
-          <p className="text-sm text-df-muted">Build sustainable daily rituals. Historical records are always preserved.</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-df-accent mb-1">
+            Daily Rhythm
+          </p>
+          <h1 className="font-serif text-3xl font-semibold text-df-text leading-tight">
+            Habit Tracker
+          </h1>
+          <p className="text-sm text-df-muted mt-1">
+            Check off the last 7 days with a tap. Quiet consistency compounds faster than intensity.
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 px-3 rounded-lg bg-df-surface border border-df-border text-sm text-df-text"
+            className="h-9 px-3 rounded-lg bg-df-card border border-df-border text-xs font-medium text-df-text"
           >
             <option value="active">Active</option>
             <option value="paused">Paused</option>
@@ -104,68 +128,85 @@ export const HabitsPage = () => {
 
       {habits.length === 0 ? (
         <EmptyState
-          title="No habits found"
-          description="Start with 2–3 keystone habits such as Workout, LeetCode practice, or Reading."
+          title="No habits yet"
+          description="Start with 2–3 keystone anchors like Workout, DSA practice, or Reading."
           action={<Button size="sm" onClick={() => setCreateOpen(true)}>Create Habit</Button>}
         />
       ) : (
         <div className="space-y-3">
           {habits.map((h) => (
-            <Card key={h._id} padding="p-4" className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1 min-w-0">
+            <Card
+              key={h._id}
+              interactive
+              padding="p-4 sm:p-5"
+              className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+            >
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-semibold text-df-text">{h.name}</h3>
-                  <Badge>{h.category}</Badge>
-                  <Badge>{h.frequency}</Badge>
-                  {h.status !== 'active' && <Badge>{h.status}</Badge>}
+                  <h3 className="text-[15px] font-semibold text-df-text">{h.name}</h3>
+                  <Badge className="bg-df-accentSoft text-df-accent border-df-accent/20 text-[10px]">
+                    {h.category}
+                  </Badge>
+                  {h.status !== 'active' && <Badge className="text-[10px]">{h.status}</Badge>}
                 </div>
                 <p className="text-xs text-df-muted">
-                  Target: {h.target} {h.targetUnit} · Total completions: {h.totalCompletions} · Best streak: {h.longestStreak}d
+                  {h.target} {h.targetUnit} / {h.frequency} · {h.totalCompletions} logged · Best {h.longestStreak}d
                 </p>
               </div>
 
-              {/* 7-Day Grid */}
+              {/* Tactile 7-Day Ritual Matrix */}
               <div className="flex items-center gap-4 flex-wrap">
                 <div className="flex items-center gap-1.5">
                   {last7Keys.map((dk) => {
                     const done = (h.last7Days || []).includes(dk);
+                    const isToday = dk === todayKey;
                     const dayNum = dk.slice(8);
+                    const k = `${h._id}-${dk}`;
                     return (
                       <button
                         key={dk}
                         onClick={() => toggleDate(h, dk, done)}
                         title={dk}
-                        className={`w-8 h-9 rounded-lg border flex flex-col items-center justify-center text-[10px] transition-colors ${
+                        className={`w-9 h-12 rounded-xl border flex flex-col items-center justify-center transition-all ${
+                          poppedKey === k ? 'df-check-pop' : ''
+                        } ${
                           done
-                            ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400'
-                            : 'bg-df-surface border-df-border text-df-muted hover:border-df-accent/40'
+                            ? 'bg-df-accent text-white border-df-accent'
+                            : isToday
+                            ? 'bg-df-bg border-df-accent/50 text-df-text hover:bg-df-accentSoft/60'
+                            : 'bg-df-bg/70 border-df-border text-df-muted hover:border-df-accent/40'
                         }`}
                       >
-                        <span>{dayNum}</span>
-                        {done ? <CheckCircle2 className="w-3 h-3 mt-0.5" /> : <Circle className="w-3 h-3 mt-0.5 opacity-40" />}
+                        <span className="text-[9px] uppercase tracking-wider opacity-80">{dayLetter(dk)}</span>
+                        <span className="text-[11px] font-mono font-medium">{dayNum}</span>
+                        {done ? (
+                          <CheckCircle2 className="w-3 h-3 mt-0.5" />
+                        ) : (
+                          <Circle className="w-2.5 h-2.5 mt-0.5 opacity-35" />
+                        )}
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="flex items-center gap-1 text-amber-400 text-xs font-medium min-w-[52px]">
-                  <Flame className="w-4 h-4" /> {h.currentStreak}d
+                <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-df-secondary/10 border border-df-secondary/20 text-df-secondary text-xs font-semibold min-w-[56px] justify-center">
+                  <Flame className="w-3.5 h-3.5 fill-current" /> {h.currentStreak}d
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <button onClick={() => openHistory(h)} className="p-1.5 text-df-muted hover:text-df-text" title="90-day analytics">
+                <div className="flex items-center gap-0.5">
+                  <button onClick={() => openHistory(h)} className="p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface" title="90-day analytics">
                     <BarChart2 className="w-4 h-4" />
                   </button>
                   {h.status === 'active' ? (
-                    <button onClick={() => updateHabitStatus(h, 'paused')} className="p-1.5 text-df-muted hover:text-amber-400" title="Pause">
+                    <button onClick={() => updateHabitStatus(h, 'paused')} className="p-1.5 rounded-md text-df-muted hover:text-df-warning hover:bg-df-surface" title="Pause">
                       <Pause className="w-4 h-4" />
                     </button>
                   ) : (
-                    <button onClick={() => updateHabitStatus(h, 'active')} className="p-1.5 text-df-muted hover:text-df-success" title="Resume">
+                    <button onClick={() => updateHabitStatus(h, 'active')} className="p-1.5 rounded-md text-df-muted hover:text-df-accent hover:bg-df-surface" title="Resume">
                       <Play className="w-4 h-4" />
                     </button>
                   )}
-                  <button onClick={() => updateHabitStatus(h, 'archived')} className="p-1.5 text-df-muted hover:text-df-text" title="Archive">
+                  <button onClick={() => updateHabitStatus(h, 'archived')} className="p-1.5 rounded-md text-df-muted hover:text-df-text hover:bg-df-surface" title="Archive">
                     <Archive className="w-4 h-4" />
                   </button>
                   <button
@@ -174,7 +215,7 @@ export const HabitsPage = () => {
                       toast.success('Habit removed');
                       load();
                     }}
-                    className="p-1.5 text-df-muted hover:text-df-danger"
+                    className="p-1.5 rounded-md text-df-muted hover:text-df-danger hover:bg-df-surface"
                     title="Delete"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -235,20 +276,20 @@ export const HabitsPage = () => {
         {historyModal && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="p-3 rounded-lg bg-df-surface border border-df-border">
-                <p className="text-xs text-df-muted">Current Streak</p>
-                <p className="text-lg font-semibold text-df-text">{historyModal.habit.currentStreak}d</p>
+              <div className="p-3 rounded-xl bg-df-bg border border-df-border">
+                <p className="text-[11px] uppercase tracking-wider text-df-muted">Current</p>
+                <p className="font-serif text-2xl font-semibold text-df-text mt-0.5">{historyModal.habit.currentStreak}d</p>
               </div>
-              <div className="p-3 rounded-lg bg-df-surface border border-df-border">
-                <p className="text-xs text-df-muted">Longest Streak</p>
-                <p className="text-lg font-semibold text-df-text">{historyModal.habit.longestStreak}d</p>
+              <div className="p-3 rounded-xl bg-df-bg border border-df-border">
+                <p className="text-[11px] uppercase tracking-wider text-df-muted">Longest</p>
+                <p className="font-serif text-2xl font-semibold text-df-text mt-0.5">{historyModal.habit.longestStreak}d</p>
               </div>
-              <div className="p-3 rounded-lg bg-df-surface border border-df-border">
-                <p className="text-xs text-df-muted">Total Logged</p>
-                <p className="text-lg font-semibold text-df-text">{historyModal.habit.totalCompletions}</p>
+              <div className="p-3 rounded-xl bg-df-bg border border-df-border">
+                <p className="text-[11px] uppercase tracking-wider text-df-muted">Total</p>
+                <p className="font-serif text-2xl font-semibold text-df-text mt-0.5">{historyModal.habit.totalCompletions}</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5 justify-center p-3 rounded-xl bg-df-bg border border-df-border">
               {Array.from({ length: 90 }, (_, i) => {
                 const dk = addDaysKey(historyModal.startKey, i);
                 const done = historyModal.logs.some((l) => l.dateKey === dk && l.completed);
@@ -256,8 +297,8 @@ export const HabitsPage = () => {
                   <div
                     key={dk}
                     title={`${dk}: ${done ? 'Completed' : 'Not logged'}`}
-                    className={`w-3.5 h-3.5 rounded-[3px] border ${
-                      done ? 'bg-emerald-500 border-emerald-500' : 'bg-df-surface border-df-border'
+                    className={`w-3.5 h-3.5 rounded-[4px] border transition-colors ${
+                      done ? 'bg-df-accent border-df-accent' : 'bg-df-card border-df-border'
                     }`}
                   />
                 );
@@ -266,6 +307,6 @@ export const HabitsPage = () => {
           </div>
         )}
       </Modal>
-    </div>
+    </motion.div>
   );
 };
