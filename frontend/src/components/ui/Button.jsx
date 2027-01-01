@@ -2,9 +2,9 @@ import { cn } from '../../utils/formatters';
 
 const variants = {
   primary: 'bg-df-accent hover:bg-df-accentHover text-white border border-transparent shadow-sm',
-  secondary: 'bg-df-card hover:bg-df-elevated text-df-text border border-df-border',
+  secondary: 'bg-df-card hover:bg-df-surface text-df-text border border-df-border',
   ghost: 'bg-transparent hover:bg-df-surface text-df-muted hover:text-df-text border border-transparent',
-  danger: 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/25',
+  danger: 'bg-df-danger/10 hover:bg-df-danger/15 text-df-danger border border-df-danger/25',
 };
 
 const sizes = {

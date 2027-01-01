@@ -15,10 +15,13 @@ export const focusCompleteSchema = z.object({
 
 export const journalUpsertSchema = z.object({
   dateKey: z.string().regex(dateKeyRegex).optional(),
+  title: z.string().max(180).optional().default(''),
   mood: z.number().int().min(1).max(5).optional().default(3),
   energyLevel: z.number().int().min(1).max(5).optional().default(3),
   productivityRating: z.number().int().min(1).max(5).optional().default(3),
   biggestAchievement: z.string().max(1000).optional().default(''),
+  highlights: z.array(z.string().trim().max(300)).max(20).optional().default([]),
+  isMilestone: z.boolean().optional().default(false),
   biggestChallenge: z.string().max(1000).optional().default(''),
   lessonsLearned: z.string().max(1500).optional().default(''),
   distractions: z.string().max(1000).optional().default(''),

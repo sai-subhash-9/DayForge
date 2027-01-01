@@ -10,7 +10,13 @@ const EXEMPT_PATHS = new Set([
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/csrf',
+  '/api/auth/logout',
   '/api/health',
+  '/auth/login',
+  '/auth/register',
+  '/auth/csrf',
+  '/auth/logout',
+  '/health',
 ]);
 
 export const issueCsrfToken = (res) => {
@@ -30,6 +36,13 @@ export const csrfProtection = (req, res, next) => {
   if (SAFE_METHODS.has(req.method) || EXEMPT_PATHS.has(req.path)) {
     return next();
   }
+
+  // Requests authenticated via explicit Authorization Bearer header are immune to browser CSRF
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ') && authHeader.length > 20) {
+    return next();
+  }
+
   const cookieToken = req.cookies?.[CSRF_COOKIE_NAME];
   const headerToken = req.headers[CSRF_HEADER_NAME];
 

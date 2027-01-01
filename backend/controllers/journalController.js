@@ -4,8 +4,9 @@ import { sendSuccess } from '../utils/response.js';
 import { formatDateKey } from '../utils/dateUtils.js';
 
 export const getJournals = asyncHandler(async (req, res) => {
-  const { search, startDate, endDate } = req.query;
+  const { search, startDate, endDate, milestone } = req.query;
   const filter = { user: req.user._id };
+  if (milestone === 'true') filter.isMilestone = true;
   if (startDate || endDate) {
     filter.dateKey = {};
     if (startDate) filter.dateKey.$gte = startDate;
@@ -14,13 +15,16 @@ export const getJournals = asyncHandler(async (req, res) => {
   if (search) {
     const regex = new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filter.$or = [
+      { title: regex },
       { biggestAchievement: regex },
+      { highlights: regex },
       { biggestChallenge: regex },
       { lessonsLearned: regex },
       { freeFormNotes: regex },
+      { tags: regex },
     ];
   }
-  const entries = await Journal.find(filter).sort({ dateKey: -1 }).limit(100);
+  const entries = await Journal.find(filter).sort({ dateKey: -1 }).limit(150);
   return sendSuccess(res, { entries });
 });
 

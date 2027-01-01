@@ -33,7 +33,9 @@ export const clearAuthCookie = (res) => {
 };
 
 export const protect = asyncHandler(async (req, res, next) => {
-  const token = req.cookies?.[AUTH_COOKIE_NAME];
+  const authHeader = req.headers.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const token = req.cookies?.[AUTH_COOKIE_NAME] || bearerToken;
   if (!token) {
     throw new AppError('Authentication required. Please log in.', 401, 'UNAUTHORIZED');
   }

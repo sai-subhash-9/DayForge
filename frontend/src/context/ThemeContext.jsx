@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => localStorage.getItem('df_theme') || 'dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('df_theme') || 'light');
 
   useEffect(() => {
     const root = document.documentElement;

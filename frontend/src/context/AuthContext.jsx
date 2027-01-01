@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authAPI, userAPI } from '../services/api';
+import { authAPI, clearAuthTokens, userAPI } from '../services/api';
 import { useTheme } from './ThemeContext';
 
 const AuthContext = createContext(null);
@@ -16,6 +16,7 @@ export const AuthProvider = ({ children }) => {
       setUser(u);
       if (u?.theme) setTheme(u.theme);
     } catch {
+      clearAuthTokens();
       setUser(null);
     } finally {
       setLoading(false);
@@ -45,6 +46,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await authAPI.logout();
     } finally {
+      clearAuthTokens();
       setUser(null);
     }
   };

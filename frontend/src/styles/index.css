@@ -3,48 +3,86 @@
 @tailwind utilities;
 
 :root {
-  --df-bg: #faf9f6;
-  --df-surface: #f4f3ef;
+  --df-bg: #f6f4ef;
+  --df-surface: #eeebe4;
   --df-card: #ffffff;
   --df-elevated: #ffffff;
-  --df-border: #e5e4df;
-  --df-text: #18181b;
-  --df-muted: #71717a;
-  --df-accent: #635bff;
-  --df-accent-hover: #534be0;
-  --df-secondary: #3b82f6;
-  --df-success: #16a34a;
-  --df-warning: #d97706;
-  --df-danger: #dc2626;
+  --df-border: #e1dcd2;
+  --df-text: #1d1c19;
+  --df-muted: #69645b;
+  --df-accent: #2b5b4e;
+  --df-accent-hover: #21473d;
+  --df-accent-soft: #e7efec;
+  --df-secondary: #b2543b;
+  --df-success: #2f6f4e;
+  --df-warning: #a66a1e;
+  --df-danger: #a63a3a;
 }
 
 .dark {
-  --df-bg: #0c0d10;
-  --df-surface: #111318;
-  --df-card: #16181f;
-  --df-elevated: #1c1f28;
-  --df-border: #262934;
-  --df-text: #f4f4f6;
-  --df-muted: #8e93a2;
-  --df-accent: #7c6cf0;
-  --df-accent-hover: #8d7ff5;
-  --df-secondary: #60a5fa;
-  --df-success: #34d399;
-  --df-warning: #f59e0b;
-  --df-danger: #f87171;
+  --df-bg: #141513;
+  --df-surface: #1b1d1a;
+  --df-card: #1f221e;
+  --df-elevated: #262a25;
+  --df-border: #31352f;
+  --df-text: #ebe8e1;
+  --df-muted: #989389;
+  --df-accent: #6fa393;
+  --df-accent-hover: #83b4a5;
+  --df-accent-soft: #1f302b;
+  --df-secondary: #d4836c;
+  --df-success: #6db38b;
+  --df-warning: #d9a055;
+  --df-danger: #d47272;
 }
 
 @layer base {
+  html {
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
   body {
     background-color: var(--df-bg);
     color: var(--df-text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.55;
+  }
+
+  h1, h2, .font-editorial {
+    font-family: 'Newsreader', Georgia, serif;
+    letter-spacing: -0.015em;
   }
 
   * {
     border-color: var(--df-border);
   }
 }
+
+.df-paper-shadow {
+  box-shadow: 0 1px 2px rgba(29, 28, 25, 0.04), 0 6px 20px rgba(29, 28, 25, 0.03);
+}
+
+.dark .df-paper-shadow {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Clean prose styling for Markdown study notes */
+.df-prose h1 { font-family: 'Newsreader', Georgia, serif; font-size: 1.65rem; font-weight: 600; margin: 1.25rem 0 0.6rem; line-height: 1.25; }
+.df-prose h2 { font-family: 'Newsreader', Georgia, serif; font-size: 1.3rem; font-weight: 600; margin: 1.15rem 0 0.45rem; line-height: 1.3; padding-bottom: 0.25rem; border-bottom: 1px solid var(--df-border); }
+.df-prose h3 { font-size: 1rem; font-weight: 600; margin: 0.9rem 0 0.35rem; }
+.df-prose p { margin: 0.5rem 0; color: var(--df-text); font-size: 0.935rem; line-height: 1.65; }
+.df-prose ul, .df-prose ol { margin: 0.5rem 0 0.5rem 1.25rem; font-size: 0.935rem; line-height: 1.65; }
+.df-prose ul { list-style-type: disc; }
+.df-prose ol { list-style-type: decimal; }
+.df-prose li { margin: 0.22rem 0; }
+.df-prose blockquote { border-left: 3px solid var(--df-accent); padding: 0.4rem 0.9rem; margin: 0.75rem 0; background: var(--df-accent-soft); color: var(--df-muted); border-radius: 0 6px 6px 0; font-size: 0.9rem; }
+.df-prose code { font-family: 'JetBrains Mono', monospace; font-size: 0.82em; background: var(--df-surface); padding: 0.12rem 0.35rem; border-radius: 4px; border: 1px solid var(--df-border); }
+.df-prose pre { background: #191b18; color: #eae7df; padding: 0.9rem 1rem; border-radius: 8px; overflow-x: auto; margin: 0.75rem 0; font-size: 0.82rem; line-height: 1.55; border: 1px solid #2b2e29; }
+.df-prose pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: inherit; }
+.df-prose hr { border: none; border-top: 1px solid var(--df-border); margin: 1.1rem 0; }
+.df-prose table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.86rem; }
+.df-prose th, .df-prose td { border: 1px solid var(--df-border); padding: 0.45rem 0.65rem; text-align: left; }
+.df-prose th { background: var(--df-surface); font-weight: 600; }
 
 ::-webkit-scrollbar {
   width: 6px;

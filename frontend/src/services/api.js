@@ -7,6 +7,50 @@ const readCookie = (name) => {
   return match ? decodeURIComponent(match[2]) : '';
 };
 
+const CSRF_STORAGE_KEY = 'df_csrf_token';
+const AUTH_STORAGE_KEY = 'df_auth_token';
+
+let inMemoryCsrfToken = '';
+let inMemoryAuthToken = '';
+
+const safeGetStorage = (storage, key) => {
+  try {
+    return storage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+};
+
+const safeSetStorage = (storage, key, val) => {
+  try {
+    if (val) storage.setItem(key, val);
+    else storage.removeItem(key);
+  } catch {
+    // ignore storage quota / privacy errors
+  }
+};
+
+export const setCsrfToken = (token) => {
+  inMemoryCsrfToken = token || '';
+  safeSetStorage(window.sessionStorage, CSRF_STORAGE_KEY, inMemoryCsrfToken);
+};
+
+export const getCsrfToken = () =>
+  inMemoryCsrfToken || safeGetStorage(window.sessionStorage, CSRF_STORAGE_KEY) || readCookie('df_csrf');
+
+export const setAuthToken = (token) => {
+  inMemoryAuthToken = token || '';
+  safeSetStorage(window.localStorage, AUTH_STORAGE_KEY, inMemoryAuthToken);
+};
+
+export const getAuthToken = () =>
+  inMemoryAuthToken || safeGetStorage(window.localStorage, AUTH_STORAGE_KEY);
+
+export const clearAuthTokens = () => {
+  setCsrfToken('');
+  setAuthToken('');
+};
+
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -15,9 +59,13 @@ export const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  const token = getAuthToken();
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   const method = (config.method || 'get').toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    const csrf = readCookie('df_csrf');
+    const csrf = getCsrfToken();
     if (csrf) {
       config.headers['x-csrf-token'] = csrf;
     }
@@ -26,15 +74,43 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  (response) => {
+    const data = response.data?.data;
+    if (data?.csrfToken) setCsrfToken(data.csrfToken);
+    if (data?.token) setAuthToken(data.token);
+    return response;
+  },
+  async (error) => {
+    const original = error.config;
+    const code = error.response?.data?.code;
+    if (
+      error.response?.status === 403 &&
+      code === 'CSRF_INVALID' &&
+      original &&
+      !original._csrfRetried
+    ) {
+      original._csrfRetried = true;
+      try {
+        const csrfRes = await api.get('/auth/csrf');
+        const nextToken = csrfRes.data?.data?.csrfToken;
+        if (nextToken) {
+          setCsrfToken(nextToken);
+          original.headers = original.headers || {};
+          original.headers['x-csrf-token'] = nextToken;
+          return api(original);
+        }
+      } catch {
+        // fall through to standard error handling
+      }
+    }
+
     const message =
       error.response?.data?.message ||
       error.message ||
       'Something went wrong. Please try again.';
     const err = new Error(message);
     err.status = error.response?.status;
-    err.code = error.response?.data?.code;
+    err.code = code;
     err.details = error.response?.data?.details;
     return Promise.reject(err);
   }
@@ -101,6 +177,16 @@ export const journalAPI = {
   list: (params) => api.get('/journals', { params }),
   upsert: (data) => api.post('/journals', data),
   remove: (id) => api.delete(`/journals/${id}`),
+};
+
+export const noteAPI = {
+  list: (params) => api.get('/notes', { params }),
+  get: (id) => api.get(`/notes/${id}`),
+  create: (data) => api.post('/notes', data),
+  update: (id, data) => api.put(`/notes/${id}`, data),
+  remove: (id) => api.delete(`/notes/${id}`),
+  generate: (data) => api.post('/notes/generate', data),
+  transform: (id, data) => api.post(`/notes/${id}/transform`, data),
 };
 
 export const reviewAPI = {

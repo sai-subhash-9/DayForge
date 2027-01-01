@@ -31,7 +31,7 @@ export const register = asyncHandler(async (req, res) => {
   setAuthCookie(res, token, false);
   const csrfToken = issueCsrfToken(res);
 
-  return sendCreated(res, { user: user.toSafeJSON(), csrfToken }, 'Account created successfully');
+  return sendCreated(res, { user: user.toSafeJSON(), csrfToken, token }, 'Account created successfully');
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -46,7 +46,7 @@ export const login = asyncHandler(async (req, res) => {
   setAuthCookie(res, token, Boolean(rememberMe));
   const csrfToken = issueCsrfToken(res);
 
-  return sendSuccess(res, { user: user.toSafeJSON(), csrfToken }, 'Logged in successfully');
+  return sendSuccess(res, { user: user.toSafeJSON(), csrfToken, token }, 'Logged in successfully');
 });
 
 export const logout = asyncHandler(async (req, res) => {

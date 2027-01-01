@@ -17,6 +17,8 @@ import { FocusPage } from './pages/Focus/FocusPage';
 import { AICoachPage } from './pages/AICoach/AICoachPage';
 import { AnalyticsPage } from './pages/Analytics/AnalyticsPage';
 import { ReviewsPage } from './pages/Reviews/ReviewsPage';
+import { NotesPage } from './pages/Notes/NotesPage';
+import { DiaryPage } from './pages/Diary/DiaryPage';
 import { AchievementsPage } from './pages/Achievements/AchievementsPage';
 import { SettingsPage } from './pages/Settings/SettingsPage';
 
@@ -24,8 +26,8 @@ const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-df-bg text-sm text-df-muted">
-        Loading DAYFORGE...
+      <div className="min-h-screen flex items-center justify-center bg-df-bg text-sm text-df-muted font-serif italic">
+        Opening DayForge...
       </div>
     );
   }
@@ -61,6 +63,8 @@ export default function App() {
                 <Route path="/goals" element={<GoalsPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/focus" element={<FocusPage />} />
+                <Route path="/notes" element={<NotesPage />} />
+                <Route path="/diary" element={<DiaryPage />} />
                 <Route path="/ai-coach" element={<AICoachPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 <Route path="/reviews" element={<ReviewsPage />} />

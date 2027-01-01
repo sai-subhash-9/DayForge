@@ -25,6 +25,8 @@ export const createApp = () => {
         return callback(new Error(`Origin ${origin} not allowed by CORS`));
       },
       credentials: true,
+      allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     })
   );
   app.use(express.json({ limit: '1mb' }));

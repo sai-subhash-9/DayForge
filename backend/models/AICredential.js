@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const aiCredentialSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true, index: true },
-    provider: { type: String, enum: ['xai'], default: 'xai' },
+    provider: { type: String, enum: ['xai', 'gemini', 'groq'], default: 'gemini' },
     encryptedKey: { type: String, required: true, select: false },
     iv: { type: String, required: true, select: false },
     authTag: { type: String, required: true, select: false },
