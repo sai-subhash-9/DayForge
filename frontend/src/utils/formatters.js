@@ -1,0 +1,72 @@
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export const cn = (...inputs) => twMerge(clsx(inputs));
+
+export const getTodayKey = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
+export const addDaysKey = (dateKey, days) => {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+};
+
+export const formatMinutes = (mins) => {
+  const m = Math.max(0, Math.round(Number(mins) || 0));
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return rem ? `${h}h ${rem}m` : `${h}h`;
+};
+
+export const getGreeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+
+export const PRIORITY_META = {
+  critical: { label: 'Critical', color: 'text-red-400 bg-red-500/10 border-red-500/20' },
+  high: { label: 'High', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
+  medium: { label: 'Medium', color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
+  low: { label: 'Low', color: 'text-df-muted bg-df-surface border-df-border' },
+};
+
+export const STATUS_META = {
+  pending: { label: 'Pending', color: 'text-df-muted bg-df-surface border-df-border' },
+  in_progress: { label: 'In Progress', color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
+  completed: { label: 'Completed', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
+  skipped: { label: 'Skipped', color: 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20' },
+  rescheduled: { label: 'Rescheduled', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
+};
+
+export const DEFAULT_TASK_CATEGORIES = [
+  'Career',
+  'Study',
+  'Fitness',
+  'Projects',
+  'Personal',
+  'Family',
+  'Finance',
+  'Communication',
+  'Other',
+];
+
+export const getPasswordStrength = (password = '') => {
+  let score = 0;
+  if (password.length >= 8) score += 1;
+  if (/[A-Z]/.test(password)) score += 1;
+  if (/[a-z]/.test(password)) score += 1;
+  if (/[0-9]/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+  const labels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong', 'Very strong'];
+  return { score, label: labels[score] };
+};
