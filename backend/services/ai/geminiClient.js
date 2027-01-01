@@ -164,7 +164,7 @@ export const callGeminiAPI = async ({
         maxOutputTokens,
         ...(targetModel !== 'gemini-3.8-flash'
           ? { temperature }
-          : { thinkingConfig: { thinkingLevel: 'LOW' } }),
+          : { thinkingConfig: { thinkingLevel: 'HIGH' } }),
         ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
       },
     };
@@ -183,18 +183,12 @@ export const callGeminiAPI = async ({
   try {
     let response;
     try {
-      const firstTimeout = activeModel !== 'gemini-3.5-flash-lite' ? 20000 : env.aiRequestTimeoutMs;
-      response = await sendToModel(activeModel, firstTimeout);
+      response = await sendToModel(activeModel, env.aiRequestTimeoutMs);
     } catch (firstErr) {
       const firstStatus = firstErr?.response?.status;
-      const isTimeout =
-        firstErr?.code === 'ECONNABORTED' || String(firstErr?.message || '').toLowerCase().includes('timeout');
-      if (
-        activeModel !== 'gemini-3.5-flash-lite' &&
-        (isTimeout || firstStatus === 500 || firstStatus === 502 || firstStatus === 503 || firstStatus === 404)
-      ) {
+      if (activeModel !== 'gemini-3.5-flash-lite' && firstStatus === 404) {
         usedModel = 'gemini-3.5-flash-lite';
-        response = await sendToModel(usedModel, 25000);
+        response = await sendToModel(usedModel, env.aiRequestTimeoutMs);
       } else {
         throw firstErr;
       }
