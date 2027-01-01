@@ -13,9 +13,14 @@ const getCacheKey = (userId, feature, model, inputStr) =>
 export const normalizeGeminiModel = (model) => {
   if (!model || typeof model !== 'string') return env.defaultAiModel;
   const trimmed = model.trim();
-  if (trimmed.toLowerCase().startsWith('grok')) return env.defaultAiModel;
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('grok') || lower.startsWith('gemini-1.5') || lower.startsWith('gemini-2.0')) {
+    return env.defaultAiModel;
+  }
+  if (lower === 'gemini-2.5-pro') return 'gemini-3.8-flash';
+  if (lower.startsWith('gemini-2.5')) return 'gemini-3.5-flash-lite';
   if (VALID_MODEL_IDS.has(trimmed)) return trimmed;
-  if (trimmed.toLowerCase().startsWith('gemini')) return trimmed;
+  if (lower.startsWith('gemini')) return trimmed;
   return env.defaultAiModel;
 };
 

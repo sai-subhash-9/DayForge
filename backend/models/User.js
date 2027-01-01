@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema(
     },
     aiSettings: {
       enabled: { type: Boolean, default: true },
-      model: { type: String, default: 'gemini-2.0-flash' },
+      model: { type: String, default: 'gemini-3.5-flash-lite' },
       shareJournalsWithAI: { type: Boolean, default: false },
       shareNotesWithAI: { type: Boolean, default: false },
     },

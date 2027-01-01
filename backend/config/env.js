@@ -22,15 +22,16 @@ export const env = {
   frontendOrigins: parseOrigins(process.env.FRONTEND_ORIGIN),
   appEncryptionKey: process.env.APP_ENCRYPTION_KEY || '',
   geminiApiBaseUrl: (process.env.GEMINI_API_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
-  defaultAiModel: process.env.DEFAULT_AI_MODEL || 'gemini-2.0-flash',
+  defaultAiModel: process.env.DEFAULT_AI_MODEL || 'gemini-3.5-flash-lite',
   aiRequestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS) || 45000,
   aiMaxOutputTokens: Number(process.env.AI_MAX_OUTPUT_TOKENS) || 4096,
   aiCacheTtlMs: Number(process.env.AI_CACHE_TTL_MS) || 300000,
 };
 
 export const AVAILABLE_GEMINI_MODELS = [
-  { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Recommended)', description: 'Fast, accurate & generous free tier' },
-  { id: 'gemini-2.0-flash-lite', label: 'Gemini 2.0 Flash-Lite', description: 'Ultra-fast & lightweight for quick notes' },
-  { id: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash', description: 'Reliable general-purpose model' },
-  { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', description: 'Deep reasoning for complex reviews & notes' },
+  { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Recommended · Free Tier)', description: 'Best balance of speed, quality & generous free quota' },
+  { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Free Tier)', description: 'Stronger reasoning for detailed notes & reviews' },
+  { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash (Free Tier)', description: 'Balanced Flash model for coaching & note generation' },
+  { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Free Tier)', description: 'Ultra-fast lightweight model for quick tasks' },
+  { id: 'gemini-helium', label: 'Gemini Helium (Free Tier)', description: 'General-purpose free-tier model' },
 ];

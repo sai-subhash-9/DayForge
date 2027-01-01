@@ -215,10 +215,10 @@ export const SettingsPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-df-border">
           <Select
             label="Gemini Model"
-            value={aiStatus?.settings?.model || 'gemini-2.0-flash'}
+            value={aiStatus?.settings?.model || 'gemini-3.5-flash-lite'}
             onChange={(e) => updateAISettings({ model: e.target.value })}
           >
-            {(aiStatus?.availableModels || [{ id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Recommended)' }]).map((m) => (
+            {(aiStatus?.availableModels || [{ id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (Recommended · Free Tier)' }]).map((m) => (
               <option key={m.id} value={m.id}>{m.label}</option>
             ))}
           </Select>
