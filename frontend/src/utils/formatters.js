@@ -33,18 +33,18 @@ export const getGreeting = () => {
 };
 
 export const PRIORITY_META = {
-  critical: { label: 'Critical', color: 'text-red-400 bg-red-500/10 border-red-500/20' },
-  high: { label: 'High', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
-  medium: { label: 'Medium', color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
+  critical: { label: 'Critical', color: 'text-red-700 dark:text-red-300 bg-red-500/10 border-red-500/25' },
+  high: { label: 'High', color: 'text-amber-800 dark:text-amber-300 bg-amber-500/12 border-amber-500/25' },
+  medium: { label: 'Medium', color: 'text-slate-700 dark:text-slate-300 bg-slate-500/10 border-slate-500/20' },
   low: { label: 'Low', color: 'text-df-muted bg-df-surface border-df-border' },
 };
 
 export const STATUS_META = {
   pending: { label: 'Pending', color: 'text-df-muted bg-df-surface border-df-border' },
-  in_progress: { label: 'In Progress', color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
-  completed: { label: 'Completed', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
-  skipped: { label: 'Skipped', color: 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20' },
-  rescheduled: { label: 'Rescheduled', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
+  in_progress: { label: 'In Progress', color: 'text-sky-700 dark:text-sky-300 bg-sky-500/10 border-sky-500/25' },
+  completed: { label: 'Completed', color: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25' },
+  skipped: { label: 'Skipped', color: 'text-stone-600 dark:text-stone-400 bg-stone-500/10 border-stone-500/20' },
+  rescheduled: { label: 'Rescheduled', color: 'text-amber-800 dark:text-amber-300 bg-amber-500/10 border-amber-500/25' },
 };
 
 export const DEFAULT_TASK_CATEGORIES = [

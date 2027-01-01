@@ -1,8 +1,13 @@
 import { cn } from '../../utils/formatters';
 
-export const Card = ({ children, className = '', padding = 'p-5', ...props }) => (
+export const Card = ({ children, className = '', padding = 'p-5', interactive = false, ...props }) => (
   <div
-    className={cn('rounded-xl bg-df-card border border-df-border shadow-subtle', padding, className)}
+    className={cn(
+      'rounded-xl bg-df-card border border-df-border df-paper-shadow',
+      interactive && 'df-interactive-card',
+      padding,
+      className
+    )}
     {...props}
   >
     {children}
